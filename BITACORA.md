@@ -9,6 +9,4 @@
 - Revisión de CAP y PACELC para escrituras fuertes en Spanner y operaciones con niveles `ONE` y `QUORUM` en Cassandra. La disponibilidad depende de las réplicas alcanzables para cada clave.
 - Registro de la documentación oficial de ambos sistemas y de los artículos de Abadi y de Lakshman y Malik en formato IEEE.
 
-**Apoyo de IA.** Codex colaboró en la búsqueda y el contraste de fuentes, la preparación de la ficha en LaTeX y la verificación de compilación.
-
 **Siguiente avance.** Aplicar la comparación a las consultas de disponibilidad y a la creación y cancelación de reservas en CLAB.
