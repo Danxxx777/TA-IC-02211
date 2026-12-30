@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,booktabs,tabularx,array,microtype}
+\usepackage[margin=22mm]{geometry}
+\usepackage[backend=bibtex,style=ieee,sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\small Universidad Técnica Estatal de Quevedo -- Carrera de Software\\
+Aplicaciones Distribuidas (ISR-701) -- Séptimo A -- SPA 2026--2027}\\[5pt]
+{\Large\bfseries NewSQL frente a NoSQL}\\[4pt]
+TA-IC-02 -- Investigación individual formativa -- Semana 10\\
+Byron Daniel Loor Mendoza
+\end{center}
+
+\section{Ficha comparativa}
+Elegí Google Spanner y Apache Cassandra porque permiten contrastar dos formas de distribuir escrituras. Spanner coordina la confirmación con un líder por grupo de réplicas. Cassandra permite elegir cuántas respuestas esperar por operación y reserva el consenso para operaciones condicionales \cite{spanner-rep,cass-dynamo,cass-guarantees}.
+
+{\small
+\renewcommand{\arraystretch}{1.21}
+\begin{tabularx}{\textwidth}{@{}p{26mm}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Criterio} & \textbf{Google Spanner (NewSQL)} & \textbf{Apache Cassandra (NoSQL)}\\
+\midrule
+Modelo de datos & Relacional, con tablas, claves primarias y consultas SQL \cite{spanner-life}. & Columnas anchas con tablas CQL, clave de partición y columnas de agrupamiento para ordenar filas dentro de la partición \cite{cass-overview}.\\
+Fragmentación & Rangos contiguos de filas ordenadas por clave primaria. Cada rango forma un \emph{split} \cite{spanner-rep,spanner-life}. & Hash de la clave de partición. El token resultante ubica la partición en un rango del anillo \cite{cass-dynamo}.\\
+Replicación & Tres réplicas de lectura y escritura en una configuración regional base. Paxos síncrono con líder y mayoría de votos \cite{spanner-region,spanner-rep}. & Sin líder fijo para escrituras ordinarias. El factor se configura por \emph{keyspace} y centro de datos con \texttt{NetworkTopologyStrategy}; RF=3 es un ejemplo, sin valor general aplicable a todos los despliegues \cite{cass-dynamo}.\\
+Consistencia & Lectura fuerte por defecto, con opción de leer datos históricos. Aislamiento serializable con consistencia externa por defecto y lectura repetible como alternativa \cite{spanner-reads,spanner-isolation}. & Ajustable por operación, por ejemplo \texttt{ONE}, \texttt{QUORUM} y \texttt{LOCAL\_QUORUM}. \texttt{SERIAL} y \texttt{LOCAL\_SERIAL} controlan la fase de consenso de las operaciones condicionales \cite{cass-dynamo,cass-guarantees}.\\
+CAP y PACELC & \textbf{CP / PC--EC} para la ruta fuerte. Sin mayoría, el grupo afectado deja de confirmar escrituras. En operación normal, el consenso añade latencia para conservar la garantía \cite{spanner-rep,abadi}. & \textbf{AP / PA--EL} como tendencia con \texttt{ONE} y una réplica alcanzable para la clave en cada lado. Con \texttt{QUORUM} y RF=3, el lado con una sola réplica falla. El nivel elegido cambia el costo y la disponibilidad \cite{cass-dynamo,abadi}.\\
+Transacciones & Transacciones ACID de lectura y escritura sobre varias filas, tablas y rangos \cite{spanner-tx,spanner-life}. & Transacciones ligeras mediante Paxos para condiciones como \texttt{IF NOT EXISTS}. Los lotes no ofrecen aislamiento general entre particiones \cite{cass-guarantees}.\\
+Caso típico & Operaciones transaccionales que actualizan registros relacionados, como una transferencia entre cuentas \cite{spanner-tx}. & Ingesta de eventos a gran escala con consultas por clave y alta disponibilidad, como la indexación de mensajes descrita originalmente para Facebook \cite{lakshman}.\\
+\bottomrule
+\end{tabularx}
+}
+\newpage
+\printbibliography[title={Referencias}]
+\end{document}
